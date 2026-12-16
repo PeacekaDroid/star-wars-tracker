@@ -6,37 +6,587 @@
 <title>Star Wars Galactic Tracker</title>
 <meta name="theme-color" content="#080b13">
 <style>
-:root{--bg:#080b13;--panel:#111827;--panel2:#172033;--gold:#e8c66a;--gold2:#b99035;--muted:#9aa6ba;--text:#f4f1e8;--line:#29344a;--green:#73d6a0;--red:#f08d8d}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#24324b 0,#0b1020 42%,var(--bg) 75%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
-header{max-width:1180px;margin:auto;padding:34px 22px 18px;text-align:center} .eyebrow{letter-spacing:.28em;color:var(--gold);font-size:11px;text-transform:uppercase}
-h1{font-family:Georgia,serif;color:var(--gold);font-size:clamp(30px,5vw,52px);line-height:1.08;margin:10px 0;text-shadow:0 0 25px #d4a83b33}
-.sub{color:var(--muted);max-width:700px;margin:0 auto 22px}
-main{max-width:1180px;margin:auto;padding:0 22px 60px}
-.toolbar,.auth,.panel{background:#101827dc;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 12px 35px #0003}
-.auth{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.auth-left{display:flex;align-items:center;gap:12px}.avatar{width:42px;height:42px;border-radius:50%;background:#29344a;display:grid;place-items:center;color:var(--gold);font-weight:700;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
-.small{color:var(--muted);font-size:12px}.btn{border:1px solid #806a36;background:linear-gradient(180deg,#e7c96e,#b58a32);color:#17130a;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}.btn.secondary{background:#172237;color:var(--text);border-color:#3a4963}.btn:disabled{opacity:.5;cursor:not-allowed}
-.controls{display:grid;grid-template-columns:1fr 190px 190px;gap:10px}.controls input,.controls select,.friend-input{width:100%;background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px}
-@media(max-width:700px){.controls{grid-template-columns:1fr}.auth{align-items:flex-start}}
-.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:12px}.stats b{color:var(--gold)}
-.era{margin:26px 0}.era h2{font:22px Georgia,serif;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:9px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:13px}
-.card{background:linear-gradient(145deg,#151f31,#0f1725);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}
-.card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.card h3{margin:0 0 4px;font-size:16px}.meta{color:var(--muted);font-size:12px}.desc{color:#c3cada;font-size:13px;margin:10px 0}
-.pill{font-size:10px;color:var(--gold);border:1px solid #806a36;border-radius:99px;padding:3px 8px;white-space:nowrap}
-.progressline{height:5px;background:#29344a;border-radius:9px;overflow:hidden;margin:12px 0 8px}.progressline span{display:block;height:100%;background:linear-gradient(90deg,#9b762c,var(--gold));width:0}
-.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#e5dfcf}.check input{accent-color:#d6ae4d;width:16px;height:16px}
-.episodes{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.episodes summary{cursor:pointer;color:var(--gold);font-size:13px}.episode-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.episode{background:#0b1220;border:1px solid #253149;border-radius:7px;padding:6px 8px;font-size:12px}
-.friends{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.friends{grid-template-columns:1fr}}
-.friend-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
-footer{text-align:center;color:#6f7b91;font-size:11px;padding:30px}
-.notice{color:var(--muted);font-size:12px;margin-top:8px}.error{color:var(--red)}.success{color:var(--green)}
+
+:root{
+  --bg:#080b10;
+  --panel:#111720;
+  --panel2:#171f2b;
+  --gold:#d8b96c;
+  --gold2:#a88b4c;
+  --blue:#54cfff;
+  --blue2:#159de0;
+  --muted:#8d9aaa;
+  --text:#edf2f7;
+  --line:#283441;
+  --green:#73d6a0;
+  --red:#f08d8d;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 50% 0%,#172333 0%,transparent 48%),
+    var(--bg);
+  color:var(--text);
+  font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  min-height:100vh;
+  position:relative;
+}
+
+
+header,main,footer{
+  position:relative;
+  z-index:1;
+}
+
+header{
+  max-width:1180px;
+  margin:auto;
+  padding:48px 30px 24px;
+  text-align:left;
+}
+
+.eyebrow{
+  letter-spacing:.22em;
+  color:var(--blue);
+  font-size:10px;
+  text-transform:uppercase;
+}
+
+h1{
+  font-family:Georgia,serif;
+  color:var(--text);
+  font-size:clamp(34px,5vw,54px);
+  line-height:1.08;
+  margin:12px 0;
+  letter-spacing:.04em;
+}
+
+.sub{
+  color:var(--muted);
+  max-width:700px;
+  margin:0 0 22px;
+}
+
+main{
+  max-width:1180px;
+  margin:auto;
+  padding:0 30px 60px;
+}
+
+.toolbar,.auth,.panel{
+  background:linear-gradient(145deg,#141d28ed,#0d141ded);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:19px;
+  margin:16px 0;
+  box-shadow:0 15px 40px #0005;
+}
+
+
+.auth{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  background:linear-gradient(110deg,#142332,#101720 70%);
+  border:1px solid #304354;
+  border-radius:15px;
+  padding:20px;
+  box-shadow:0 12px 35px #0005;
+}
+
+.auth-left{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.avatar{
+  width:48px;
+  height:48px;
+  flex-shrink:0;
+  border-radius:50%;
+  background:radial-gradient(circle,#24475d,#111c29);
+  border:1px solid #54cfff88;
+  display:grid;
+  place-items:center;
+  color:var(--blue);
+  font-weight:700;
+  overflow:hidden;
+  box-shadow:0 0 16px #54cfff22;
+}
+
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.small{
+  color:var(--muted);
+  font-size:12px;
+}
+
+
+.btn{
+  border:1px solid #54cfff88;
+  background:linear-gradient(135deg,#19445b,#102737);
+  color:#e4f8ff;
+  border-radius:9px;
+  padding:11px 17px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+
+.btn:hover{
+  background:linear-gradient(135deg,#24617d,#15394d);
+  border-color:var(--blue);
+  box-shadow:0 0 18px #36bfff44;
+  transform:translateY(-2px);
+}
+
+.btn.secondary{
+  background:#171f2b;
+  color:var(--text);
+  border-color:#3a4b5c;
+}
+
+.btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+
+
+
+.controls{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 190px 190px;
+  gap:12px;
+}
+
+.controls input,
+.controls select,
+.friend-input{
+  width:100%;
+  background:linear-gradient(180deg,#0d1722,#0a1119);
+  color:var(--text);
+  border:1px solid #304354;
+  border-radius:10px;
+  padding:13px 14px;
+  outline:none;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+
+.controls input::placeholder,
+.friend-input::placeholder{
+  color:#718397;
+}
+
+.controls input:focus,
+.controls select:focus,
+.friend-input:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px #54cfff18,0 0 14px #54cfff12;
+}
+
+@media(max-width:700px){
+  .controls{
+    grid-template-columns:1fr;
+  }
+}
+
+
+
+.stats{
+  display:flex;
+  gap:22px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:17px;
+  padding-top:14px;
+  border-top:1px solid #283b4b;
+}
+
+.stats b{
+  color:var(--blue);
+  font-size:14px;
+  text-shadow:0 0 10px #54cfff33;
+}
+
+
+.era{
+  margin:32px 0;
+}
+
+
+.era h2{
+  position:relative;
+  font:23px Georgia,serif;
+  color:#e7f4fc;
+  padding-bottom:13px;
+  border-bottom:1px solid #304354;
+  letter-spacing:.02em;
+}
+
+.era h2::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-1px;
+  width:90px;
+  height:2px;
+  background:linear-gradient(90deg,var(--blue),transparent);
+  box-shadow:0 0 9px #54cfff88;
+}
+
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:15px;
+}
+
+
+.card{
+  position:relative;
+  background:linear-gradient(145deg,#172431,#101720);
+  border:1px solid #293b4a;
+  border-radius:14px;
+  padding:18px;
+  min-width:0;
+  overflow:hidden;
+  transition:border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+
+
+.card-poster{
+  width:100%;
+  aspect-ratio:2 / 3;
+  object-fit:cover;
+  display:block;
+  border-radius:9px;
+  margin-bottom:16px;
+  background:#172431;
+  border:1px solid #d8b96c55;
+  filter:sepia(12%) saturate(90%) contrast(1.04);
+  box-shadow:0 5px 18px #0007;
+  transition:filter .3s ease, transform .3s ease;
+}
+
+.card:hover .card-poster{
+  filter:sepia(5%) saturate(105%) contrast(1.06);
+  transform:scale(1.01);
+}
+
+
+.card:hover{
+  border-color:#54cfff88;
+  box-shadow:
+    0 10px 30px #0006,
+    0 0 18px #54cfff18;
+  transform:translateY(-3px);
+}
+
+.card h3{
+  color:#f0f7fc;
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:.01em;
+  margin:0 0 5px;
+}
+
+
+.meta{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.desc{
+  color:#b9c5d1;
+  font-size:13px;
+  margin:10px 0;
+}
+
+
+.pill{
+  font-size:10px;
+  color:var(--gold);
+  background:#d8b96c0d;
+  border:1px solid #d8b96c66;
+  border-radius:99px;
+  padding:4px 9px;
+  white-space:nowrap;
+  letter-spacing:.04em;
+}
+
+
+.progressline{
+  height:5px;
+  background:#263341;
+  border-radius:9px;
+  overflow:hidden;
+  margin:12px 0 8px;
+}
+
+
+.progressline span{
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,#159de0,#54cfff,#d8f6ff);
+  box-shadow:0 0 8px #54cfff,0 0 16px #159de088;
+  width:0;
+  transition:width .35s ease;
+}
+
+
+.check{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  color:#dce7ef;
+}
+
+.check input{
+  accent-color:var(--blue);
+  width:16px;
+  height:16px;
+}
+
+.episodes{
+  margin-top:12px;
+  border-top:1px solid var(--line);
+  padding-top:10px;
+}
+
+.episodes summary{
+  cursor:pointer;
+  color:var(--blue);
+  font-size:13px;
+}
+
+.episode-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  margin-top:10px;
+}
+
+.episode{
+  background:#0b121b;
+  border:1px solid #253747;
+  border-radius:7px;
+  padding:7px 9px;
+  font-size:12px;
+}
+
+
+.friends{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:22px;
+}
+
+.friend-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:13px 12px;
+  margin-top:7px;
+  background:#14202b;
+  border:1px solid #293d4d;
+  border-radius:10px;
+  font-size:13px;
+  transition:border-color .2s ease,background .2s ease;
+}
+
+.friend-row:hover{
+  background:#192b39;
+  border-color:#54cfff66;
+}
+
+@media(max-width:700px){
+  .friends{
+    grid-template-columns:1fr;
+  }
+}
+
+
+footer{
+  text-align:center;
+  color:#69798b;
+  font-size:11px;
+  padding:30px;
+  border-top:1px solid #1c2834;
+}
+
+.notice{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:8px;
+}
+
+.error{color:var(--red)}
+.success{color:var(--green)}
+
+@media(max-width:700px){
+ 
+
+  header{
+    padding:32px 20px 18px;
+  }
+
+  main{
+    padding:0 16px 40px;
+  }
+
+  .controls{
+    grid-template-columns:1fr;
+  }
+
+  .auth{
+    align-items:flex-start;
+  }
+
+  .friends{
+    grid-template-columns:1fr;
+  }
+
+  .toolbar,.auth,.panel{
+    padding:14px;
+  }
+}
+.saber{
+  display:flex;
+  align-items:center;
+  width:min(440px,85%);
+  height:24px;
+  margin:22px 0 20px;
+  filter:drop-shadow(0 0 7px #54cfff88);
+}
+
+.saber-hilt{
+  width:62px;
+  height:12px;
+  flex-shrink:0;
+  position:relative;
+  border-radius:4px 3px 3px 4px;
+  background:linear-gradient(180deg,#d9e0e5,#64717e 45%,#202a34 55%,#aeb9c3);
+  border:1px solid #8797a5;
+}
+
+.saber-hilt span{
+  position:absolute;
+  left:9px;
+  top:2px;
+  width:7px;
+  height:6px;
+  background:#263c4b;
+  border-radius:2px;
+}
+
+.saber-hilt i{
+  position:absolute;
+  right:8px;
+  top:-5px;
+  width:5px;
+  height:20px;
+  border-radius:3px;
+  background:#aeb9c3;
+}
+
+.saber-hilt b{
+  position:absolute;
+  right:-5px;
+  top:3px;
+  width:6px;
+  height:5px;
+  background:#d5e5ee;
+}
+
+
+.saber-blade{
+  height:5px;
+  flex:1;
+  border-radius:0 100% 100% 0;
+  background:linear-gradient(180deg,#e9fcff,#65d8ff 45%,#159de0);
+  box-shadow:0 0 5px #fff,0 0 12px #54cfff,0 0 24px #159de0;
+  animation:saberGlow 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes saberGlow{
+  from{
+    opacity:.8;
+    box-shadow:0 0 4px #fff,0 0 9px #54cfff,0 0 17px #159de0;
+  }
+  to{
+    opacity:1;
+    box-shadow:0 0 7px #fff,0 0 16px #54cfff,0 0 30px #159de0;
+  }
+}
+
+
+
+#friends-panel h2{
+  letter-spacing:.02em;
+}
+
+#friend-list{
+  margin-top:12px;
+  padding:12px;
+  background:#0b141e;
+  border:1px solid #283b4b;
+  border-radius:11px;
+}
+
+#incoming{
+  margin-top:0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+
+.friend-input{
+  min-width:0;
+}
+
+.notice{
+  line-height:1.6;
+}
+
+.notice.success{
+  color:var(--green);
+}
+
+.notice.error{
+  color:var(--red);
+}
+
 </style>
 </head>
 <body>
 <header>
  <div class="eyebrow">A long time ago in a galaxy far, far away</div>
  <h1>GALACTIC TRACKER</h1>
+<div class="saber">
+  <div class="saber-hilt">
+    <span></span>
+    <i></i>
+    <b></b>
+  </div>
+  <div class="saber-blade"></div>
+</div>
  <p class="sub">Твоя личная карта путешествия по галактике Star Wars. Отмечай фильмы и отдельные серии, сохраняй прогресс и сравнивай его с друзьями.</p>
 </header>
 <main>
@@ -124,7 +674,8 @@ function render(){
  eras.forEach(era=>{const visible=era.items.filter(it=>{const id=`${era.name}::${it[0]}`,done=it[4]?it[4].every((num,s)=>Array.from({length:num},(_,i)=>episodeWatched.has(`${id}::${s+1}::${i+1}`)).every(Boolean)):watched.has(id);return it[0].toLowerCase().includes(q)&&(!typ||it[1]===typ)&&(!q||it.join(" ").toLowerCase().includes(q))&&(flt==="all"||(flt==="watched"?done:!done))});if(!visible.length)return;
  const section=document.createElement("section");section.className="era";section.innerHTML=`<h2>${era.name}</h2><div class="grid"></div>`;const grid=section.querySelector(".grid");
  visible.forEach(it=>{const id=`${era.name}::${it[0]}`,total=it[4]?it[4].reduce((a,b)=>a+b,0):1,done=it[4]?it[4].reduce((sum,num,s)=>sum+Array.from({length:num},(_,i)=>episodeWatched.has(`${id}::${s+1}::${i+1}`)).filter(Boolean).length,0):(watched.has(id)?1:0);const pct=Math.round(done/total*100);
- const card=document.createElement("article");card.className="card";card.innerHTML=`<div class="card-top"><div><h3></h3><div class="meta"></div></div><span class="pill"></span></div><p class="desc"></p><div class="progressline"><span></span></div><div class="small">${done} / ${total} · ${pct}%</div>`;card.querySelector("h3").textContent=it[0];card.querySelector(".meta").textContent=`${it[1]} · ${it[2]}`;card.querySelector(".pill").textContent=pct===100?"Просмотрено":pct?"В процессе":"Не начато";card.querySelector(".desc").textContent=it[3];card.querySelector(".progressline span").style.width=pct+"%";
+ const card=document.createElement("article");card.className="card";card.innerHTML=`
+<img class="card-poster" src="${it[0] === 'Эпизод I — Скрытая угроза' ? 'https://raw.githubusercontent.com/PeacekaDroid/star-wars-tracker/main/posters/episode-1.jpg' : 'https://placehold.co/600x900/172431/d8b96c?text=STAR+WARS'}" alt="Постер ${it[0]}" loading="lazy"><div class="card-top"><div><h3></h3><div class="meta"></div></div><span class="pill"></span></div><p class="desc"></p><div class="progressline"><span></span></div><div class="small">${done} / ${total} · ${pct}%</div>`;card.querySelector("h3").textContent=it[0];card.querySelector(".meta").textContent=`${it[1]} · ${it[2]}`;card.querySelector(".pill").textContent=pct===100?"Просмотрено":pct?"В процессе":"Не начато";card.querySelector(".desc").textContent=it[3];card.querySelector(".progressline span").style.width=pct+"%";
  if(it[4]){const details=document.createElement("details");details.className="episodes";details.innerHTML="<summary>Отметить серии</summary>";it[4].forEach((num,s)=>{const h=document.createElement("div");h.className="small";h.style.margin="9px 0 5px";h.textContent=`Сезон ${s+1}`;details.append(h);const list=document.createElement("div");list.className="episode-list";for(let ep=1;ep<=num;ep++){const epkey=`${id}::${s+1}::${ep}`,label=document.createElement("label");label.className="episode check";const cb=document.createElement("input");cb.type="checkbox";cb.checked=episodeWatched.has(epkey);cb.addEventListener("change",()=>{cb.checked?episodeWatched.add(epkey):episodeWatched.delete(epkey);persist();render()});label.append(cb,document.createTextNode(`Серия ${ep}`));list.append(label)}details.append(list)});card.append(details)}
  else{const label=document.createElement("label");label.className="check";const cb=document.createElement("input");cb.type="checkbox";cb.checked=watched.has(id);cb.addEventListener("change",()=>{cb.checked?watched.add(id):watched.delete(id);persist();render()});label.append(cb,document.createTextNode("Просмотрено"));card.append(label)}
  grid.append(card)});root.append(section)});
