@@ -145,7 +145,131 @@ async function syncProgress(){
 }
 async function loadCloud(){const {data:p,error:pe}=await supabase.from("project_progress").select("project_id").eq("user_id",user.id);if(pe)throw pe;const {data:e,error:ee}=await supabase.from("episode_progress").select("project_id,season,episode").eq("user_id",user.id);if(ee)throw ee;watched=new Set((p||[]).map(x=>x.project_id));episodeWatched=new Set((e||[]).map(x=>`${x.project_id}::${x.season}::${x.episode}`));saveLocal()}
 async function refreshUser(){if(!supabase){document.querySelector("#sync-state").textContent="Supabase не настроен — локальный режим";return}const {data}=await supabase.auth.getSession();user=data.session?.user||null;loadLocal();if(user){try{await loadCloud()}catch(e){console.error(e)}document.querySelector("#user-title").textContent=user.user_metadata?.full_name||user.email;document.querySelector("#user-subtitle").textContent=user.email;document.querySelector("#avatar").innerHTML=user.user_metadata?.avatar_url?`<img src="${user.user_metadata.avatar_url}">`:"✦";document.querySelector("#login").hidden=true;document.querySelector("#logout").hidden=false;document.querySelector("#sync-state").textContent="Облачный аккаунт";await loadFriends()}else{document.querySelector("#user-title").textContent="Гость галактики";document.querySelector("#user-subtitle").textContent="Локальный прогресс на этом устройстве";document.querySelector("#avatar").textContent="✦";document.querySelector("#login").hidden=false;document.querySelector("#logout").hidden=true}render()}
-async function loadFriends(){if(!user)return;const {data,error}=await supabase.from("friendships").select("id,user_id,friend_id,status").or(`user_id.eq.${user.id},friend_id.eq.${user.id}`).eq("status","accepted");if(error){document.querySelector("#friend-list").textContent="Не удалось загрузить друзей";return}const ids=(data||[]).map(r=>r.user_id===user.id?r.friend_id:r.user_id);if(!ids.length){document.querySelector("#friend-list").textContent="Пока друзей нет.";return}const {data:profiles}=await supabase.from("profiles").select("id,email,full_name").in("id",ids);document.querySelector("#friend-list").innerHTML="";(profiles||[]).forEach(p=>{const row=document.createElement("div");row.className="friend-row";row.textContent=`${p.full_name||p.email||"Друг"} · профиль подключён`;document.querySelector("#friend-list").append(row)})}
+
+async function loadFriends(){
+  if(!user || !supabase)return;
+
+  const friendList=document.querySelector("#friend-list");
+  const incoming=document.querySelector("#incoming");
+
+  friendList.textContent="Загружаем друзей...";
+  incoming.textContent="Загружаем заявки...";
+
+  // Загружаем список друзей
+  const {data,error}=await supabase
+    .from("friendships")
+    .select("id,sender_id,receiver_id,status")
+    .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+    .eq("status","accepted");
+
+  if(error){
+    friendList.textContent="Ошибка загрузки друзей: "+error.message;
+    return;
+  }
+
+  const ids=(data||[]).map(r=>
+    r.sender_id===user.id?r.receiver_id:r.sender_id
+  );
+
+  friendList.innerHTML="";
+
+  if(!ids.length){
+    friendList.textContent="Пока друзей нет.";
+  }else{
+    const {data:profiles,error:profileError}=await supabase
+      .from("profiles")
+      .select("id,email,full_name")
+      .in("id",ids);
+
+    if(profileError){
+      friendList.textContent="Ошибка загрузки профилей.";
+      console.error(profileError);
+    }else{
+      (profiles||[]).forEach(p=>{
+        const row=document.createElement("div");
+        row.className="friend-row";
+        row.textContent=`${p.full_name||p.email||"Друг"} · профиль подключён`;
+        friendList.append(row);
+      });
+    }
+  }
+
+  // Загружаем входящие заявки
+  const {data:requests,error:requestError}=await supabase
+    .from("friendships")
+    .select("id,sender_id,receiver_id,status")
+    .eq("receiver_id",user.id)
+    .eq("status","pending");
+
+  incoming.innerHTML="";
+
+  if(requestError){
+    incoming.textContent="Ошибка загрузки заявок: "+requestError.message;
+    return;
+  }
+
+  if(!requests || !requests.length){
+    incoming.textContent="Входящих заявок пока нет.";
+    return;
+  }
+
+  const senderIds=requests.map(r=>r.sender_id);
+
+  const {data:senders,error:sendersError}=await supabase
+    .from("profiles")
+    .select("id,email,full_name")
+    .in("id",senderIds);
+
+  if(sendersError){
+    incoming.textContent="Не удалось загрузить отправителей.";
+    console.error(sendersError);
+    return;
+  }
+
+  requests.forEach(request=>{
+    const sender=(senders||[]).find(p=>p.id===request.sender_id);
+
+    const row=document.createElement("div");
+    row.className="friend-row";
+
+    const name=document.createElement("span");
+    name.textContent=sender?.full_name||sender?.email||"Пользователь";
+
+    const accept=document.createElement("button");
+    accept.className="btn";
+    accept.textContent="Принять";
+    accept.onclick=()=>respondToFriendRequest(request.id,"accepted");
+
+    const reject=document.createElement("button");
+    reject.className="btn";
+    reject.textContent="Отклонить";
+    reject.onclick=()=>respondToFriendRequest(request.id,"rejected");
+
+    row.append(name,accept,reject);
+    incoming.append(row);
+  });
+}
+
+async function respondToFriendRequest(requestId,response){
+  const box=document.querySelector("#friend-message");
+
+  const {error}=await supabase.rpc("respond_friend_request",{
+    request_id:requestId,
+    response:response
+  });
+
+  if(error){
+    box.textContent="Не удалось обработать заявку: "+error.message;
+    box.className="notice error";
+    return;
+  }
+
+  box.textContent=response==="accepted"?"Друг добавлен!":"Заявка отклонена.";
+  box.className="notice success";
+
+  await loadFriends();
+}
+
 document.querySelector("#login").onclick=async()=>{if(!supabase){alert("Сначала вставь Supabase URL и anon key в index.html. Инструкция есть в README.");return}await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}})};
 document.querySelector("#logout").onclick=async()=>{await supabase.auth.signOut();await refreshUser()};
 document.querySelector("#add-friend").onclick=async()=>{const email=document.querySelector("#friend-email").value.trim();const box=document.querySelector("#friend-message");if(!user||!supabase){box.textContent="Сначала войди через Google.";return}if(!email){box.textContent="Введи email друга.";return}const {error}=await supabase.rpc("send_friend_request",{friend_email:email});box.textContent=error?error.message:"Запрос отправлен.";box.className="notice "+(error?"error":"success")};
