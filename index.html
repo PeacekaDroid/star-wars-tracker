@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Wars Galactic Tracker</title>
+<meta name="theme-color" content="#080b13">
+<style>
+:root{--bg:#080b13;--panel:#111827;--panel2:#172033;--gold:#e8c66a;--gold2:#b99035;--muted:#9aa6ba;--text:#f4f1e8;--line:#29344a;--green:#73d6a0;--red:#f08d8d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#24324b 0,#0b1020 42%,var(--bg) 75%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+header{max-width:1180px;margin:auto;padding:34px 22px 18px;text-align:center} .eyebrow{letter-spacing:.28em;color:var(--gold);font-size:11px;text-transform:uppercase}
+h1{font-family:Georgia,serif;color:var(--gold);font-size:clamp(30px,5vw,52px);line-height:1.08;margin:10px 0;text-shadow:0 0 25px #d4a83b33}
+.sub{color:var(--muted);max-width:700px;margin:0 auto 22px}
+main{max-width:1180px;margin:auto;padding:0 22px 60px}
+.toolbar,.auth,.panel{background:#101827dc;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.auth{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.auth-left{display:flex;align-items:center;gap:12px}.avatar{width:42px;height:42px;border-radius:50%;background:#29344a;display:grid;place-items:center;color:var(--gold);font-weight:700;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
+.small{color:var(--muted);font-size:12px}.btn{border:1px solid #806a36;background:linear-gradient(180deg,#e7c96e,#b58a32);color:#17130a;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}.btn.secondary{background:#172237;color:var(--text);border-color:#3a4963}.btn:disabled{opacity:.5;cursor:not-allowed}
+.controls{display:grid;grid-template-columns:1fr 190px 190px;gap:10px}.controls input,.controls select,.friend-input{width:100%;background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px}
+@media(max-width:700px){.controls{grid-template-columns:1fr}.auth{align-items:flex-start}}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:12px}.stats b{color:var(--gold)}
+.era{margin:26px 0}.era h2{font:22px Georgia,serif;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:13px}
+.card{background:linear-gradient(145deg,#151f31,#0f1725);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}
+.card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.card h3{margin:0 0 4px;font-size:16px}.meta{color:var(--muted);font-size:12px}.desc{color:#c3cada;font-size:13px;margin:10px 0}
+.pill{font-size:10px;color:var(--gold);border:1px solid #806a36;border-radius:99px;padding:3px 8px;white-space:nowrap}
+.progressline{height:5px;background:#29344a;border-radius:9px;overflow:hidden;margin:12px 0 8px}.progressline span{display:block;height:100%;background:linear-gradient(90deg,#9b762c,var(--gold));width:0}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#e5dfcf}.check input{accent-color:#d6ae4d;width:16px;height:16px}
+.episodes{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.episodes summary{cursor:pointer;color:var(--gold);font-size:13px}.episode-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.episode{background:#0b1220;border:1px solid #253149;border-radius:7px;padding:6px 8px;font-size:12px}
+.friends{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.friends{grid-template-columns:1fr}}
+.friend-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+footer{text-align:center;color:#6f7b91;font-size:11px;padding:30px}
+.notice{color:var(--muted);font-size:12px;margin-top:8px}.error{color:var(--red)}.success{color:var(--green)}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">A long time ago in a galaxy far, far away</div>
+ <h1>GALACTIC TRACKER</h1>
+ <p class="sub">Твоя личная карта путешествия по галактике Star Wars. Отмечай фильмы и отдельные серии, сохраняй прогресс и сравнивай его с друзьями.</p>
+</header>
+<main>
+<section class="auth">
+ <div class="auth-left"><div class="avatar" id="avatar">✦</div><div><b id="user-title">Гость галактики</b><div class="small" id="user-subtitle">Локальный прогресс на этом устройстве</div></div></div>
+ <div><button class="btn" id="login">Войти через Google</button> <button class="btn secondary" id="logout" hidden>Выйти</button></div>
+</section>
+<section class="toolbar">
+ <div class="controls">
+  <input id="search" placeholder="Поиск фильма или сериала…">
+  <select id="type"><option value="">Все форматы</option><option>Фильм</option><option>Сериал</option><option>Анимация</option></select>
+  <select id="filter"><option value="all">Весь список</option><option value="unwatched">Не просмотрено</option><option value="watched">Просмотрено</option></select>
+ </div>
+ <div class="stats"><span>Просмотрено: <b id="count">0 / 0</b></span><span>Прогресс: <b id="percent">0%</b></span><span id="sync-state">Локальный режим</span></div>
+</section>
+<section class="panel" id="friends-panel">
+ <h2 style="margin:0 0 8px;color:var(--gold);font:21px Georgia">Галактические друзья</h2>
+ <div class="friends">
+  <div><p class="small">Добавь друга по адресу Google-аккаунта. Он должен хотя бы один раз войти на сайт.</p><div style="display:flex;gap:8px"><input class="friend-input" id="friend-email" placeholder="email@gmail.com"><button class="btn" id="add-friend">Добавить</button></div><div id="friend-message" class="notice"></div><div id="incoming"></div></div>
+  <div><b>Мои друзья</b><div id="friend-list" class="notice">Войди через Google, чтобы увидеть друзей.</div></div>
+ </div>
+</section>
+<div id="timeline"></div>
+</main>
+<footer>STAR WARS GALACTIC TRACKER · Сделано для личного просмотра и дружеского соревнования</footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// После создания Supabase-проекта вставь сюда Project URL и anon/public key.
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const supabaseReady = !SUPABASE_URL.startsWith("YOUR_") && !SUPABASE_ANON_KEY.startsWith("YOUR_");
+const supabase = supabaseReady ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+const eras = [
+ {name:"Падение Республики и расцвет Империи",items:[
+  ["Эпизод I — Скрытая угроза","Фильм","32 ДБЯ","Начало истории Энакина Скайуокера.",null],
+  ["Эпизод II — Атака клонов","Фильм","22 ДБЯ","Начало Войн клонов.",null],
+  ["Войны клонов (2008)","Анимация","22–19 ДБЯ","Анимационный сериал о Войнах клонов.",[22,22,22,22,20,13,12]],
+  ["Эпизод III — Месть ситхов","Фильм","19 ДБЯ","Падение Республики и рождение Империи.",null],
+  ["Бракованная партия","Анимация","19 ДБЯ и далее","История отряда клонов после Приказа 66.",[16,16,15]],
+  ["Хроники джедаев","Анимация","Разные периоды","Истории Асоки Тано и графа Дуку.",[6]],
+  ["Аколит","Сериал","Около 132 ДБЯ","Тайны эпохи Расцвета Республики.",[8]]
+ ]},
+ {name:"Эпоха Империи",items:[
+  ["Хан Соло: Звёздные войны. Истории","Фильм","Около 13–10 ДБЯ","История молодого Хана Соло.",null],
+  ["Оби-Ван Кеноби","Сериал","9 ДБЯ","История Оби-Вана между трилогиями.",[6]],
+  ["Повстанцы","Анимация","5–1 ДБЯ","Зарождение Альянса повстанцев.",[15,22,22,15]],
+  ["Андор — сезон 1","Сериал","5 ДБЯ","Путь Кассиана Андора.",[12]],
+  ["Изгой-один: Звёздные войны. Истории","Фильм","0 ДБЯ","Миссия по добыче планов Звезды Смерти.",null],
+  ["Эпизод IV — Новая надежда","Фильм","0 ДБЯ","Начало классической трилогии.",null]
+ ]},
+ {name:"Новая Республика и Первый Орден",items:[
+  ["Эпизод V — Империя наносит ответный удар","Фильм","3 ПБЯ","Продолжение истории Люка.",null],
+  ["Эпизод VI — Возвращение джедая","Фильм","4 ПБЯ","Финал истории Империи.",null],
+  ["Мандалорец — сезон 1","Сериал","9 ПБЯ","Путешествие Дина Джарина.",[8]],
+  ["Книга Бобы Фетта","Сериал","9 ПБЯ","История Бобы Фетта на Татуине.",[7]],
+  ["Мандалорец — сезон 2","Сериал","9 ПБЯ","Продолжение путешествия Мандалорца.",[8]],
+  ["Мандалорец — сезон 3","Сериал","около 9 ПБЯ","Возвращение на Мандалор.",[8]],
+  ["Асока","Сериал","около 9 ПБЯ","Продолжение истории Асоки и повстанцев.",[8]],
+  ["Экипаж скелетов","Сериал","около 9 ПБЯ","Приключение детей в галактике.",[8]],
+  ["Эпизод VII — Пробуждение силы","Фильм","34 ПБЯ","Появление Первого Ордена и Рей.",null],
+  ["Эпизод VIII — Последние джедаи","Фильм","34 ПБЯ","Продолжение истории Сопротивления.",null],
+  ["Эпизод IX — Скайуокер. Восход","Фильм","35 ПБЯ","Завершение саги о Скайуокерах.",null]
+ ]},
+ {name:"Дополнительные истории",items:[
+  ["Сказания об Империи","Анимация","Разные периоды","Антология историй эпохи Империи.",[6]],
+  ["Сказания преступного мира","Анимация","Разные периоды","Антология историй криминального мира.",[6]],
+  ["Андор — сезон 2","Сериал","До 0 ДБЯ","Продолжение истории Кассиана Андора.",[12]],
+  ["Сопротивление — сезон 1","Анимация","34 ПБЯ","История пилота Казуды Сионо.",[21]],
+  ["Сопротивление — сезон 2","Анимация","34–35 ПБЯ","Продолжение истории Сопротивления.",[19]]
+ ]}
+];
+let user=null, watched=new Set(), episodeWatched=new Set(), friendProfiles=[];
+const localKey=()=>`swgt:${user?.id||"guest"}:v1`;
+const key=(id)=>String(id);
+function allIds(){return eras.flatMap(e=>e.items.map((it,i)=>`${e.name}::${it[0]}`))}
+function totalCount(){let n=0;eras.forEach(e=>e.items.forEach(it=>n+=it[4]?it[4].reduce((a,b)=>a+b,0):1));return n}
+function completedCount(){let n=0;eras.forEach(e=>e.items.forEach(it=>{let id=`${e.name}::${it[0]}`;if(it[4]){for(let s=0;s<it[4].length;s++)for(let ep=1;ep<=it[4][s];ep++)if(episodeWatched.has(`${id}::${s+1}::${ep}`))n++}else if(watched.has(id))n++}));return n}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(localKey())||"{}");watched=new Set(d.watched||[]);episodeWatched=new Set(d.episodes||[])}catch{watched=new Set();episodeWatched=new Set()}}
+function saveLocal(){localStorage.setItem(localKey(),JSON.stringify({watched:[...watched],episodes:[...episodeWatched]}))}
+function render(){
+ const q=document.querySelector("#search").value.toLowerCase(),typ=document.querySelector("#type").value,flt=document.querySelector("#filter").value;
+ const root=document.querySelector("#timeline");root.innerHTML="";
+ eras.forEach(era=>{const visible=era.items.filter(it=>{const id=`${era.name}::${it[0]}`,done=it[4]?it[4].every((num,s)=>Array.from({length:num},(_,i)=>episodeWatched.has(`${id}::${s+1}::${i+1}`)).every(Boolean)):watched.has(id);return it[0].toLowerCase().includes(q)&&(!typ||it[1]===typ)&&(!q||it.join(" ").toLowerCase().includes(q))&&(flt==="all"||(flt==="watched"?done:!done))});if(!visible.length)return;
+ const section=document.createElement("section");section.className="era";section.innerHTML=`<h2>${era.name}</h2><div class="grid"></div>`;const grid=section.querySelector(".grid");
+ visible.forEach(it=>{const id=`${era.name}::${it[0]}`,total=it[4]?it[4].reduce((a,b)=>a+b,0):1,done=it[4]?it[4].reduce((sum,num,s)=>sum+Array.from({length:num},(_,i)=>episodeWatched.has(`${id}::${s+1}::${i+1}`)).filter(Boolean).length,0):(watched.has(id)?1:0);const pct=Math.round(done/total*100);
+ const card=document.createElement("article");card.className="card";card.innerHTML=`<div class="card-top"><div><h3></h3><div class="meta"></div></div><span class="pill"></span></div><p class="desc"></p><div class="progressline"><span></span></div><div class="small">${done} / ${total} · ${pct}%</div>`;card.querySelector("h3").textContent=it[0];card.querySelector(".meta").textContent=`${it[1]} · ${it[2]}`;card.querySelector(".pill").textContent=pct===100?"Просмотрено":pct?"В процессе":"Не начато";card.querySelector(".desc").textContent=it[3];card.querySelector(".progressline span").style.width=pct+"%";
+ if(it[4]){const details=document.createElement("details");details.className="episodes";details.innerHTML="<summary>Отметить серии</summary>";it[4].forEach((num,s)=>{const h=document.createElement("div");h.className="small";h.style.margin="9px 0 5px";h.textContent=`Сезон ${s+1}`;details.append(h);const list=document.createElement("div");list.className="episode-list";for(let ep=1;ep<=num;ep++){const epkey=`${id}::${s+1}::${ep}`,label=document.createElement("label");label.className="episode check";const cb=document.createElement("input");cb.type="checkbox";cb.checked=episodeWatched.has(epkey);cb.addEventListener("change",()=>{cb.checked?episodeWatched.add(epkey):episodeWatched.delete(epkey);persist();render()});label.append(cb,document.createTextNode(`Серия ${ep}`));list.append(label)}details.append(list)});card.append(details)}
+ else{const label=document.createElement("label");label.className="check";const cb=document.createElement("input");cb.type="checkbox";cb.checked=watched.has(id);cb.addEventListener("change",()=>{cb.checked?watched.add(id):watched.delete(id);persist();render()});label.append(cb,document.createTextNode("Просмотрено"));card.append(label)}
+ grid.append(card)});root.append(section)});
+ document.querySelector("#count").textContent=`${completedCount()} / ${totalCount()}`;document.querySelector("#percent").textContent=Math.round(completedCount()/totalCount()*100)+"%";
+}
+async function persist(){saveLocal();renderStats();if(user&&supabase)await syncProgress()}
+function renderStats(){document.querySelector("#count").textContent=`${completedCount()} / ${totalCount()}`;document.querySelector("#percent").textContent=Math.round(completedCount()/totalCount()*100)+"%"}
+async function syncProgress(){
+ try{
+  const p=[...watched].map(project_id=>({user_id:user.id,project_id,watched:true}));
+  const e=[...episodeWatched].map(v=>{const a=v.split("::");return {user_id:user.id,project_id:a.slice(0,-2).join("::"),season:Number(a.at(-2)),episode:Number(a.at(-1)),watched:true}});
+  const {error:de}=await supabase.from("project_progress").delete().eq("user_id",user.id);if(de)throw de;
+  const {error:ee}=await supabase.from("episode_progress").delete().eq("user_id",user.id);if(ee)throw ee;
+  if(p.length){const {error}=await supabase.from("project_progress").upsert(p,{onConflict:"user_id,project_id"});if(error)throw error}
+  if(e.length){const {error}=await supabase.from("episode_progress").upsert(e,{onConflict:"user_id,project_id,season,episode"});if(error)throw error}
+  document.querySelector("#sync-state").textContent="Облако синхронизировано";
+ }catch(err){document.querySelector("#sync-state").textContent="Ошибка синхронизации";console.error(err)}
+}
+async function loadCloud(){const {data:p,error:pe}=await supabase.from("project_progress").select("project_id").eq("user_id",user.id);if(pe)throw pe;const {data:e,error:ee}=await supabase.from("episode_progress").select("project_id,season,episode").eq("user_id",user.id);if(ee)throw ee;watched=new Set((p||[]).map(x=>x.project_id));episodeWatched=new Set((e||[]).map(x=>`${x.project_id}::${x.season}::${x.episode}`));saveLocal()}
+async function refreshUser(){if(!supabase){document.querySelector("#sync-state").textContent="Supabase не настроен — локальный режим";return}const {data}=await supabase.auth.getSession();user=data.session?.user||null;loadLocal();if(user){try{await loadCloud()}catch(e){console.error(e)}document.querySelector("#user-title").textContent=user.user_metadata?.full_name||user.email;document.querySelector("#user-subtitle").textContent=user.email;document.querySelector("#avatar").innerHTML=user.user_metadata?.avatar_url?`<img src="${user.user_metadata.avatar_url}">`:"✦";document.querySelector("#login").hidden=true;document.querySelector("#logout").hidden=false;document.querySelector("#sync-state").textContent="Облачный аккаунт";await loadFriends()}else{document.querySelector("#user-title").textContent="Гость галактики";document.querySelector("#user-subtitle").textContent="Локальный прогресс на этом устройстве";document.querySelector("#avatar").textContent="✦";document.querySelector("#login").hidden=false;document.querySelector("#logout").hidden=true}render()}
+async function loadFriends(){if(!user)return;const {data,error}=await supabase.from("friendships").select("id,user_id,friend_id,status").or(`user_id.eq.${user.id},friend_id.eq.${user.id}`).eq("status","accepted");if(error){document.querySelector("#friend-list").textContent="Не удалось загрузить друзей";return}const ids=(data||[]).map(r=>r.user_id===user.id?r.friend_id:r.user_id);if(!ids.length){document.querySelector("#friend-list").textContent="Пока друзей нет.";return}const {data:profiles}=await supabase.from("profiles").select("id,email,full_name").in("id",ids);document.querySelector("#friend-list").innerHTML="";(profiles||[]).forEach(p=>{const row=document.createElement("div");row.className="friend-row";row.textContent=`${p.full_name||p.email||"Друг"} · профиль подключён`;document.querySelector("#friend-list").append(row)})}
+document.querySelector("#login").onclick=async()=>{if(!supabase){alert("Сначала вставь Supabase URL и anon key в index.html. Инструкция есть в README.");return}await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}})};
+document.querySelector("#logout").onclick=async()=>{await supabase.auth.signOut();await refreshUser()};
+document.querySelector("#add-friend").onclick=async()=>{const email=document.querySelector("#friend-email").value.trim();const box=document.querySelector("#friend-message");if(!user||!supabase){box.textContent="Сначала войди через Google.";return}if(!email){box.textContent="Введи email друга.";return}const {error}=await supabase.rpc("send_friend_request",{friend_email:email});box.textContent=error?error.message:"Запрос отправлен.";box.className="notice "+(error?"error":"success")};
+document.querySelector("#search").addEventListener("input",render);document.querySelector("#type").addEventListener("change",render);document.querySelector("#filter").addEventListener("change",render);
+if(supabase){supabase.auth.onAuthStateChange(()=>setTimeout(refreshUser,0))}
+await refreshUser();
+</script>
+</body></html>
